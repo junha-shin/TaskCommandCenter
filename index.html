@@ -1,192 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Task Command Center</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #f9f9f7; --surface: #ffffff; --surface2: #f2f1ee;
-    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.2);
-    --text: #1a1a18; --text2: #5f5e5a; --text3: #9a9892;
-    --green: #3B6D11; --green-light: #EAF3DE; --green-mid: #639922;
-    --amber: #854F0B; --amber-light: #FAEEDA;
-    --red: #993C1D; --red-light: #FAECE7;
-    --blue: #185FA5; --blue-light: #E6F1FB;
-    --radius: 8px; --radius-lg: 12px; --font: 'JetBrains Mono', monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1a1a18; --surface: #242422; --surface2: #2e2e2b;
-      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
-      --text: #f0ede8; --text2: #a8a59f; --text3: #666460;
-      --green: #97C459; --green-light: #173404; --green-mid: #639922;
-      --amber: #EF9F27; --amber-light: #412402;
-      --red: #F09595; --red-light: #501313;
-      --blue: #85B7EB; --blue-light: #042C53;
-    }
-  }
-  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem; }
-  .dash { max-width: 1100px; margin: 0 auto; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f9f7;--surface:#fff;--surface2:#f2f1ee;
+  --border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.2);
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#9a9892;
+  --green:#3B6D11;--green-l:#EAF3DE;--green-m:#639922;
+  --amber:#854F0B;--amber-l:#FAEEDA;
+  --red:#993C1D;--red-l:#FAECE7;
+  --blue:#185FA5;
+  --r:8px;--rl:12px;--font:'JetBrains Mono',monospace
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a18;--surface:#242422;--surface2:#2e2e2b;
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.2);
+  --text:#f0ede8;--text2:#a8a59f;--text3:#666460;
+  --green:#97C459;--green-l:#173404;--green-m:#639922;
+  --amber:#EF9F27;--amber-l:#412402;
+  --red:#F09595;--red-l:#501313;
+  --blue:#85B7EB
+}}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;padding:2rem}
+.dash{max-width:1100px;margin:0 auto}
 
-  /* Modal */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 100; }
-  .modal-overlay.hidden { display: none; }
-  .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 28px 32px; max-width: 500px; width: 90%; border: 0.5px solid var(--border2); }
-  .modal h2 { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); margin-bottom: 8px; }
-  .modal p { font-size: 12px; color: var(--text3); line-height: 1.75; margin-bottom: 18px; }
-  .modal label { font-size: 10px; color: var(--text2); display: block; margin-bottom: 5px; letter-spacing: 0.07em; text-transform: uppercase; }
-  .modal input { width: 100%; font-size: 12px; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--surface2); color: var(--text); font-family: var(--font); outline: none; margin-bottom: 14px; }
-  .modal input:focus { border-color: var(--green-mid); }
-  .modal-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-  .btn-primary { font-size: 12px; padding: 8px 16px; border-radius: var(--radius); cursor: pointer; font-family: var(--font); background: var(--green-light); color: var(--green); border: 0.5px solid var(--green); }
-  .btn-primary:hover { opacity: 0.85; }
-  .btn-secondary { font-size: 12px; padding: 8px 16px; border-radius: var(--radius); cursor: pointer; font-family: var(--font); background: none; border: 0.5px solid var(--border2); color: var(--text2); }
-  .btn-secondary:hover { background: var(--surface2); }
-  .modal hr { border: none; border-top: 0.5px solid var(--border); margin: 18px 0; }
-  .modal-note { font-size: 11px; color: var(--text3); line-height: 1.7; }
-  .modal-note code { background: var(--surface2); padding: 1px 5px; border-radius: 3px; font-family: var(--font); }
+/* ── Modal ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200}
+.mo.hidden{display:none}
+.mo-box{background:var(--surface);border-radius:var(--rl);padding:28px 32px;max-width:520px;width:90%;border:.5px solid var(--border2);max-height:90vh;overflow-y:auto}
+.mo-box h2{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.mo-box p{font-size:12px;color:var(--text3);line-height:1.75;margin-bottom:14px}
+.mo-box label{font-size:10px;color:var(--text2);display:block;margin-bottom:5px;letter-spacing:.07em;text-transform:uppercase}
+.mo-box input[type=text],.mo-box input[type=password]{width:100%;font-size:12px;padding:8px 10px;border:.5px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--text);font-family:var(--font);outline:none;margin-bottom:12px}
+.mo-box input:focus{border-color:var(--green-m)}
+.mo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-p{font-size:12px;padding:7px 15px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:var(--green-l);color:var(--green);border:.5px solid var(--green)}
+.btn-p:hover{opacity:.85}
+.btn-s{font-size:12px;padding:7px 15px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:none;border:.5px solid var(--border2);color:var(--text2)}
+.btn-s:hover{background:var(--surface2)}
+.btn-danger{font-size:12px;padding:7px 15px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:var(--red-l);color:var(--red);border:.5px solid var(--red)}
+.mo-box hr{border:none;border-top:.5px solid var(--border);margin:16px 0}
+.mo-note{font-size:11px;color:var(--text3);line-height:1.7}
+.mo-note code{background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--font)}
 
-  /* Sync bar */
-  .sync-bar { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text3); margin-top: 4px; flex-wrap: wrap; }
-  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; transition: background 0.3s; }
-  .sync-dot.synced { background: var(--green-mid); }
-  .sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
-  .sync-dot.error { background: var(--red); }
-  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.35} }
-  .sync-btn { font-size: 10px; padding: 3px 9px; background: none; border: 0.5px solid var(--border); border-radius: 20px; cursor: pointer; color: var(--text3); font-family: var(--font); }
-  .sync-btn:hover { background: var(--surface2); }
+/* ── Category manager ── */
+.cat-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.cat-row-edit{display:flex;gap:6px;align-items:center}
+.cat-row-edit input{flex:1;font-size:12px;padding:5px 8px;border:.5px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--text);font-family:var(--font);outline:none}
+.cat-row-edit input:focus{border-color:var(--green-m)}
+.cat-color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.cat-del-btn{font-size:12px;padding:3px 8px;background:none;border:.5px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text3);font-family:var(--font)}
+.cat-del-btn:hover{color:var(--red);border-color:var(--red);background:var(--red-l)}
+.gist-id-box{font-size:11px;background:var(--surface2);border-radius:var(--r);padding:8px 10px;color:var(--text2);word-break:break-all;margin-bottom:12px;border:.5px solid var(--border)}
 
-  /* Top bar */
-  .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; }
-  .dash-title { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text2); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-mid); flex-shrink: 0; }
-  .dash-date { font-size: 11px; color: var(--text3); }
-  .clock { font-size: 13px; font-weight: 500; color: var(--text2); padding-top: 4px; }
+/* ── Sync bar ── */
+.sync-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text3);margin-top:4px;flex-wrap:wrap}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .3s}
+.sync-dot.synced{background:var(--green-m)}
+.sync-dot.syncing{background:var(--amber);animation:pulse 1s infinite}
+.sync-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sync-btn{font-size:10px;padding:3px 9px;background:none;border:.5px solid var(--border);border-radius:20px;cursor:pointer;color:var(--text3);font-family:var(--font)}
+.sync-btn:hover{background:var(--surface2)}
 
-  /* Metrics */
-  .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 1.25rem; }
-  .metric { background: var(--surface2); border-radius: var(--radius); padding: 14px 16px; }
-  .metric-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
-  .metric-val { font-size: 26px; font-weight: 500; color: var(--text); line-height: 1; }
-  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
-  .metric-sub.good { color: var(--green); }
-  .metric-sub.danger { color: var(--red); }
+/* ── Topbar ── */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem}
+.dash-title{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green-m);flex-shrink:0}
+.dash-date{font-size:11px;color:var(--text3)}
+.clock{font-size:13px;font-weight:500;color:var(--text2);padding-top:4px}
 
-  /* Layout */
-  .main-grid { display: grid; grid-template-columns: 1fr 270px; gap: 12px; margin-bottom: 12px; }
-  .panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .panel-title { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); font-weight: 500; }
-  .add-btn { font-size: 11px; background: none; border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 5px 12px; cursor: pointer; color: var(--text2); font-family: var(--font); transition: background 0.1s; }
-  .add-btn:hover { background: var(--surface2); }
+/* ── Metrics ── */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--surface2);border-radius:var(--r);padding:14px 16px}
+.metric-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.metric-val{font-size:26px;font-weight:500;color:var(--text);line-height:1}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:5px}
+.metric-sub.good{color:var(--green)}
+.metric-sub.danger{color:var(--red)}
 
-  /* Add form */
-  .add-form { display: none; margin-bottom: 14px; gap: 6px; flex-wrap: wrap; align-items: center; padding: 12px; background: var(--surface2); border-radius: var(--radius); }
-  .add-form.open { display: flex; }
-  .add-form input, .add-form select { font-size: 12px; padding: 6px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--surface); color: var(--text); font-family: var(--font); outline: none; }
-  .add-form input:focus, .add-form select:focus { border-color: var(--green-mid); }
-  .add-form input.task-input { flex: 1; min-width: 180px; }
-  .add-form .confirm { font-size: 11px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; font-family: var(--font); background: var(--green-light); color: var(--green); border: 0.5px solid var(--green); }
-  .add-form .cancel { font-size: 11px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; font-family: var(--font); background: none; border: 0.5px solid var(--border); color: var(--text2); }
+/* ── Layout ── */
+.main-grid{display:grid;grid-template-columns:1fr 270px;gap:12px;margin-bottom:12px}
+.panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);font-weight:500}
+.add-btn{font-size:11px;background:none;border:.5px solid var(--border2);border-radius:var(--r);padding:5px 12px;cursor:pointer;color:var(--text2);font-family:var(--font);transition:background .1s}
+.add-btn:hover{background:var(--surface2)}
 
-  /* Filters */
-  .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .filter-btn { font-size: 10px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--border); background: none; cursor: pointer; color: var(--text2); font-family: var(--font); letter-spacing: 0.05em; transition: all 0.1s; }
-  .filter-btn:hover { background: var(--surface2); }
-  .filter-btn.active { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+/* ── Add form ── */
+.add-form{display:none;margin-bottom:14px;gap:6px;flex-wrap:wrap;align-items:center;padding:12px;background:var(--surface2);border-radius:var(--r)}
+.add-form.open{display:flex}
+.add-form input,.add-form select{font-size:12px;padding:6px 10px;border:.5px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:var(--font);outline:none}
+.add-form input:focus,.add-form select:focus{border-color:var(--green-m)}
+.add-form input.task-input{flex:1;min-width:160px}
+.add-form .confirm{font-size:11px;padding:6px 12px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:var(--green-l);color:var(--green);border:.5px solid var(--green)}
+.add-form .cancel{font-size:11px;padding:6px 12px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:none;border:.5px solid var(--border);color:var(--text2)}
 
-  /* Tasks */
-  .task-list { display: flex; flex-direction: column; gap: 5px; max-height: 420px; overflow-y: auto; }
-  .task-list::-webkit-scrollbar { width: 4px; }
-  .task-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius); border: 0.5px solid var(--border); transition: background 0.1s; }
-  .task-item:hover { background: var(--surface2); }
-  .task-item.done { opacity: 0.45; }
-  .task-cb { width: 16px; height: 16px; border: 1px solid var(--border2); border-radius: 3px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
-  .task-cb:hover { border-color: var(--green-mid); }
-  .task-cb.checked { background: var(--green); border-color: var(--green); }
-  .task-cb.checked::after { content:''; width:8px; height:5px; border-left:1.5px solid #fff; border-bottom:1.5px solid #fff; transform:rotate(-45deg) translate(1px,-1px); display:block; }
-  .task-body { flex: 1; min-width: 0; }
-  .task-name { font-size: 13px; color: var(--text); line-height: 1.35; }
-  .task-item.done .task-name { text-decoration: line-through; color: var(--text3); }
-  .task-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
-  .tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em; }
-  .tag.p-high { background: var(--red-light); color: var(--red); }
-  .tag.p-med { background: var(--amber-light); color: var(--amber); }
-  .tag.p-low { background: var(--green-light); color: var(--green); }
-  .tag.cat { background: var(--surface2); color: var(--text2); border: 0.5px solid var(--border); }
-  .task-due { font-size: 10px; color: var(--text3); }
-  .task-due.overdue { color: var(--red); }
-  .del-btn { font-size: 13px; padding: 2px 6px; background: none; border: none; cursor: pointer; color: var(--text3); border-radius: 3px; transition: all 0.1s; line-height: 1; }
-  .del-btn:hover { color: var(--red); background: var(--red-light); }
+/* ── Filters ── */
+.filter-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.filter-btn{font-size:10px;padding:4px 10px;border-radius:20px;border:.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:var(--font);letter-spacing:.05em;transition:all .1s}
+.filter-btn:hover{background:var(--surface2)}
+.filter-btn.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
 
-  /* Progress */
-  .progress-section { margin-bottom: 14px; }
-  .prog-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 6px; }
-  .prog-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
-  .prog-fill { height: 100%; border-radius: 3px; background: var(--green-mid); transition: width 0.4s ease; }
+/* ── Task list ── */
+.task-list{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow-y:auto}
+.task-list::-webkit-scrollbar{width:4px}
+.task-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r);border:.5px solid var(--border);transition:background .1s}
+.task-item:hover{background:var(--surface2)}
+.task-item.done{opacity:.45}
+.task-cb{width:16px;height:16px;border:1px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.task-cb:hover{border-color:var(--green-m)}
+.task-cb.checked{background:var(--green);border-color:var(--green)}
+.task-cb.checked::after{content:'';width:8px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px);display:block}
+.task-body{flex:1;min-width:0}
+.task-name{font-size:13px;color:var(--text);line-height:1.35}
+.task-item.done .task-name{text-decoration:line-through;color:var(--text3)}
+.task-meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;letter-spacing:.04em}
+.tag.p-high{background:var(--red-l);color:var(--red)}
+.tag.p-med{background:var(--amber-l);color:var(--amber)}
+.tag.p-low{background:var(--green-l);color:var(--green)}
+.tag.cat{background:var(--surface2);color:var(--text2);border:.5px solid var(--border)}
+.task-due{font-size:10px;color:var(--text3)}
+.task-due.overdue{color:var(--red)}
+.task-actions{display:flex;gap:4px;align-items:flex-start;flex-shrink:0}
+.icon-btn{font-size:12px;padding:3px 7px;background:none;border:none;cursor:pointer;color:var(--text3);border-radius:3px;transition:all .1s;line-height:1.4}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.icon-btn.del:hover{color:var(--red);background:var(--red-l)}
 
-  /* Category bars */
-  .cat-breakdown { display: flex; flex-direction: column; gap: 8px; }
-  .cat-row { display: flex; align-items: center; gap: 8px; }
-  .cat-name { font-size: 11px; color: var(--text2); width: 80px; flex-shrink: 0; }
-  .cat-bar-wrap { flex: 1; height: 4px; background: var(--surface2); border-radius: 2px; }
-  .cat-bar { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
-  .cat-count { font-size: 10px; color: var(--text3); width: 30px; text-align: right; }
+/* ── Inline edit ── */
+.task-edit-form{display:none;margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:var(--surface2);border-radius:var(--r)}
+.task-edit-form.open{display:flex}
+.task-edit-form input,.task-edit-form select{font-size:11px;padding:4px 8px;border:.5px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:var(--font);outline:none}
+.task-edit-form input:focus,.task-edit-form select:focus{border-color:var(--green-m)}
+.task-edit-form .task-name-edit{flex:1;min-width:120px}
+.task-edit-form .save-btn{font-size:11px;padding:4px 10px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:var(--green-l);color:var(--green);border:.5px solid var(--green)}
+.task-edit-form .close-btn{font-size:11px;padding:4px 10px;border-radius:var(--r);cursor:pointer;font-family:var(--font);background:none;border:.5px solid var(--border);color:var(--text2)}
 
-  /* Streak */
-  .streak-display { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
-  .day-dot { width: 20px; height: 20px; border-radius: 3px; font-size: 9px; display: flex; align-items: center; justify-content: center; }
-  .day-dot.done { background: var(--green-mid); color: #fff; }
-  .day-dot.today { background: var(--green); color: #fff; }
-  .day-dot.empty { background: var(--surface2); color: var(--text3); }
+/* ── Progress ── */
+.progress-section{margin-bottom:14px}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px}
+.prog-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:var(--green-m);transition:width .4s ease}
 
-  /* Bottom */
-  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .hcell { width: 13px; height: 13px; border-radius: 2px; }
-  .hc-0{background:var(--surface2)} .hc-1{background:#C0DD97} .hc-2{background:#97C459} .hc-3{background:#639922} .hc-4{background:#3B6D11}
-  .legend-row { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
-  .legend-label { font-size: 10px; color: var(--text3); }
-  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text3); font-size: 12px; }
+/* ── Cat breakdown ── */
+.cat-breakdown{display:flex;flex-direction:column;gap:8px}
+.cat-row{display:flex;align-items:center;gap:8px}
+.cat-name{font-size:11px;color:var(--text2);width:80px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-bar-wrap{flex:1;height:4px;background:var(--surface2);border-radius:2px}
+.cat-bar{height:100%;border-radius:2px;transition:width .4s ease}
+.cat-count{font-size:10px;color:var(--text3);width:30px;text-align:right}
 
-  @media (max-width: 800px) {
-    body{padding:1rem}
-    .metrics{grid-template-columns:repeat(2,1fr)}
-    .main-grid{grid-template-columns:1fr}
-    .bottom-grid{grid-template-columns:1fr}
-  }
+/* ── Streak ── */
+.streak-display{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.day-dot{width:20px;height:20px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center}
+.day-dot.done{background:var(--green-m);color:#fff}
+.day-dot.today{background:var(--green);color:#fff}
+.day-dot.empty{background:var(--surface2);color:var(--text3)}
+
+/* ── Bottom ── */
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hcell{width:13px;height:13px;border-radius:2px}
+.hc-0{background:var(--surface2)}.hc-1{background:#C0DD97}.hc-2{background:#97C459}.hc-3{background:#639922}.hc-4{background:#3B6D11}
+.legend-row{display:flex;align-items:center;gap:4px;margin-top:10px}
+.legend-label{font-size:10px;color:var(--text3)}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:12px}
+
+@media(max-width:800px){
+  body{padding:1rem}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .main-grid{grid-template-columns:1fr}
+  .bottom-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
-<!-- Setup Modal -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal">
-    <h2>Connect GitHub Gist Sync</h2>
-    <p>Your tasks will be stored in a private GitHub Gist and synced across all your devices. You only need to set this up once per browser.</p>
+<!-- Settings Modal -->
+<div class="mo hidden" id="mo-settings">
+<div class="mo-box">
+  <h2>Settings</h2>
 
-    <label>GitHub Personal Access Token</label>
-    <input type="password" id="cfg-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+  <p>Connect a GitHub Gist to sync your tasks across devices. Enter your token and leave Gist ID blank on first setup — it will be created automatically.</p>
 
-    <label>Gist ID <span style="font-weight:400;text-transform:none;font-size:10px;">(leave blank to auto-create a new one)</span></label>
-    <input type="text" id="cfg-gist" placeholder="e.g. 4a7b3c2d1e0f... (optional on first setup)" />
+  <label>GitHub Personal Access Token</label>
+  <input type="password" id="cfg-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off"/>
 
-    <div class="modal-btns">
-      <button class="btn-primary" onclick="saveConfig()">Connect &amp; sync</button>
-      <button class="btn-secondary" onclick="skipSetup()">Use locally (no sync)</button>
-    </div>
+  <label>Gist ID <span style="text-transform:none;font-size:10px;font-weight:400">(auto-created on first connect; copy it for other devices)</span></label>
+  <input type="text" id="cfg-gist" placeholder="Leave blank to auto-create"/>
 
-    <hr />
-    <div class="modal-note">
-      <strong>How to get a token:</strong><br>
-      GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → tick <code>gist</code> scope only → copy the token here.<br><br>
-      <strong>Privacy:</strong> Your token is saved only in this browser's localStorage. The Gist is created as <em>secret</em> (not public, not searchable). Copy your Gist ID from Settings after first setup so you can connect other devices.
-    </div>
+  <div id="gist-id-display" style="display:none">
+    <label>Your Gist ID (copy this for other devices)</label>
+    <div class="gist-id-box" id="gist-id-val"></div>
   </div>
+
+  <hr/>
+  <h2 style="margin-bottom:10px">Categories</h2>
+  <p style="margin-bottom:10px">Add, rename, or remove categories. Existing tasks keep their old category name.</p>
+  <div class="cat-list" id="cat-edit-list"></div>
+  <button class="btn-s" onclick="addCatRow()" style="font-size:11px;padding:5px 12px">+ Add category</button>
+
+  <hr/>
+  <div class="mo-btns">
+    <button class="btn-p" onclick="saveSettings()">Save &amp; connect</button>
+    <button class="btn-s" onclick="closeSettings()">Cancel</button>
+    <button class="btn-danger" onclick="disconnectGist()" id="disconnect-btn" style="display:none">Disconnect Gist</button>
+  </div>
+
+  <hr/>
+  <div class="mo-note">
+    <strong>Token setup:</strong> GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate → check <code>gist</code> only.<br><br>
+    <strong>Other devices:</strong> Use the same token + the Gist ID shown above. Data syncs automatically on load and on every change.
+  </div>
+</div>
 </div>
 
 <div class="dash">
@@ -196,9 +229,9 @@
       <div class="dash-date" id="today-str"></div>
       <div class="sync-bar">
         <span class="sync-dot" id="sync-dot"></span>
-        <span id="sync-label">Checking…</span>
+        <span id="sync-label">Loading…</span>
         <button class="sync-btn" id="sync-now-btn" onclick="manualSync()" style="display:none">↻ Sync now</button>
-        <button class="sync-btn" onclick="openSetup()">⚙ Settings</button>
+        <button class="sync-btn" onclick="openSettings()">⚙ Settings</button>
       </div>
     </div>
     <div class="clock" id="clock-display"></div>
@@ -206,7 +239,7 @@
 
   <div class="metrics">
     <div class="metric"><div class="metric-label">Total tasks</div><div class="metric-val" id="m-total">0</div><div class="metric-sub">all time</div></div>
-    <div class="metric"><div class="metric-label">Completed</div><div class="metric-val" id="m-done">0</div><div class="metric-sub good" id="m-pct">0% done</div></div>
+    <div class="metric"><div class="metric-label">Completed</div><div class="metric-val" id="m-done">0</div><div class="metric-sub good" id="m-pct">0%</div></div>
     <div class="metric"><div class="metric-label">In progress</div><div class="metric-val" id="m-active">0</div><div class="metric-sub">open tasks</div></div>
     <div class="metric"><div class="metric-label">Overdue</div><div class="metric-val" id="m-overdue">0</div><div class="metric-sub" id="m-od-sub"></div></div>
   </div>
@@ -215,16 +248,16 @@
     <div class="panel">
       <div class="panel-header">
         <span class="panel-title">Tasks</span>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px">
           <button class="add-btn" id="archive-toggle-btn" onclick="toggleArchivePanel()">View archive (0)</button>
           <button class="add-btn" onclick="toggleAddForm()">+ Add task</button>
         </div>
       </div>
       <div class="add-form" id="add-form">
-        <input class="task-input" type="text" id="new-task-name" placeholder="Task name…" />
-        <select id="new-cat"><option>Research</option><option>Writing</option><option>Admin</option><option>Meetings</option><option>Dev</option></select>
+        <input class="task-input" type="text" id="new-name" placeholder="Task name…"/>
+        <select id="new-cat"></select>
         <select id="new-pri"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select>
-        <input type="date" id="new-due" />
+        <input type="date" id="new-due"/>
         <button class="confirm" onclick="addTask()">Add</button>
         <button class="cancel" onclick="toggleAddForm()">Cancel</button>
       </div>
@@ -236,10 +269,10 @@
         <button class="filter-btn" onclick="setFilter('overdue',this)">Overdue</button>
       </div>
       <div class="task-list" id="task-list"></div>
-      <div id="archive-panel" style="display:none;margin-top:14px;">
-        <div class="panel-header" style="margin-bottom:10px;">
+      <div id="archive-panel" style="display:none;margin-top:14px">
+        <div class="panel-header" style="margin-bottom:10px">
           <span class="panel-title">Archive — completed tasks</span>
-          <span style="font-size:10px;color:var(--text3);">click ✓ to restore</span>
+          <span style="font-size:10px;color:var(--text3)">click ✓ to restore</span>
         </div>
         <div class="task-list" id="archive-list"></div>
       </div>
@@ -255,9 +288,9 @@
         <div class="prog-label"><span>Overall completion</span><span id="week-prog-txt">0%</span></div>
         <div class="prog-track"><div class="prog-fill" id="week-prog-fill" style="width:0%"></div></div>
       </div>
-      <div class="panel-header" style="margin-top:16px;"><span class="panel-title">By category</span></div>
+      <div class="panel-header" style="margin-top:16px"><span class="panel-title">By category</span></div>
       <div class="cat-breakdown" id="cat-breakdown"></div>
-      <div class="panel-header" style="margin-top:16px;"><span class="panel-title">This week</span></div>
+      <div class="panel-header" style="margin-top:16px"><span class="panel-title">This week</span></div>
       <div class="streak-display" id="streak-display"></div>
     </div>
   </div>
@@ -265,8 +298,8 @@
   <div class="bottom-grid">
     <div class="panel">
       <div class="panel-header"><span class="panel-title">Activity heatmap — last 12 weeks</span></div>
-      <div style="display:flex;gap:3px;" id="heatmap"></div>
-      <div style="display:flex;gap:3px;margin-top:4px;" id="heatmap-labels"></div>
+      <div style="display:flex;gap:3px" id="heatmap"></div>
+      <div style="display:flex;gap:3px;margin-top:4px" id="heatmap-labels"></div>
       <div class="legend-row">
         <span class="legend-label">less</span>
         <div class="hcell hc-0"></div><div class="hcell hc-1"></div><div class="hcell hc-2"></div><div class="hcell hc-3"></div><div class="hcell hc-4"></div>
@@ -275,45 +308,65 @@
     </div>
     <div class="panel">
       <div class="panel-header"><span class="panel-title">Priority breakdown</span></div>
-      <div style="position:relative;width:100%;height:160px;">
+      <div style="position:relative;width:100%;height:160px">
         <canvas id="priChart" role="img" aria-label="Priority breakdown donut chart"></canvas>
       </div>
-      <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--text2);">
-        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#D85A30;margin-right:5px;"></span>High</span>
-        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#EF9F27;margin-right:5px;"></span>Medium</span>
-        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#639922;margin-right:5px;"></span>Low</span>
+      <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--text2)">
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#D85A30;margin-right:5px"></span>High</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#EF9F27;margin-right:5px"></span>Medium</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#639922;margin-right:5px"></span>Low</span>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-const LS_TASKS='tcc_tasks_v1', LS_ARCHIVE='tcc_archive_v1', LS_TOKEN='tcc_gh_token', LS_GIST='tcc_gh_gist';
-const GIST_FILE='tcc_data.json';
-const CAT_COLORS={Research:'#378ADD',Writing:'#D4537E',Admin:'#888780',Meetings:'#7F77DD',Dev:'#1D9E75'};
-const CATS=['Research','Writing','Admin','Meetings','Dev'];
-const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+// ── Constants ─────────────────────────────────────────────────────
+const LS = {
+  tasks:   'tcc_tasks_v2',
+  archive: 'tcc_archive_v2',
+  token:   'tcc_gh_token',
+  gist:    'tcc_gh_gist',
+  cats:    'tcc_categories_v2',
+  etag:    'tcc_etag',
+  updatedAt: 'tcc_updatedAt'
+};
+const GIST_FILE = 'tcc_data_v2.json';
+const DEFAULT_CATS = ['Research','Writing','Admin','Meetings','Dev'];
+const CAT_PALETTE = ['#378ADD','#D4537E','#888780','#7F77DD','#1D9E75','#D97706','#7C3AED','#BE185D','#047857','#1D4ED8'];
 
-function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
-function isoDate(d){return d.toISOString().slice(0,10);}
-function isoToday(){return isoDate(TODAY);}
-function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function isoDate(d){return d.toISOString().slice(0,10)}
+function isoToday(){return isoDate(TODAY)}
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 
-document.getElementById('today-str').textContent=TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-function tickClock(){document.getElementById('clock-display').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+// ── State ─────────────────────────────────────────────────────────
+function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch{return def}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+let tasks   = lsGet(LS.tasks,[]);
+let archive = lsGet(LS.archive,[]);
+let cats    = lsGet(LS.cats, DEFAULT_CATS);
+let nextId  = [...tasks,...archive].length ? Math.max(...[...tasks,...archive].map(t=>t.id),0)+1 : 1;
+let filter  = 'all';
+let showArchive = false;
+let priChart = null;
+let editingId = null;
+
+// ── Color map (dynamic) ───────────────────────────────────────────
+function catColor(c){
+  const i = cats.indexOf(c);
+  return CAT_PALETTE[i % CAT_PALETTE.length] || '#888780';
+}
+
+// ── Clock ─────────────────────────────────────────────────────────
+document.getElementById('today-str').textContent = TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function tickClock(){document.getElementById('clock-display').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
 tickClock(); setInterval(tickClock,1000);
 
-function lsGet(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch{return[];}}
-function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v));}
-
-let tasks=lsGet(LS_TASKS), archive=lsGet(LS_ARCHIVE);
-let nextId=[...tasks,...archive].length?Math.max(...[...tasks,...archive].map(t=>t.id),0)+1:1;
-let filter='all', showArchive=false, priChart=null;
-
-function getToken(){return localStorage.getItem(LS_TOKEN)||'';}
-function getGistId(){return localStorage.getItem(LS_GIST)||'';}
-
-function setSyncUI(status,msg){
+// ── Sync UI ───────────────────────────────────────────────────────
+function setSyncUI(status, msg){
   const dot=document.getElementById('sync-dot');
   const lbl=document.getElementById('sync-label');
   const btn=document.getElementById('sync-now-btn');
@@ -322,109 +375,291 @@ function setSyncUI(status,msg){
   btn.style.display=(status==='synced'||status==='error')?'inline-block':'none';
 }
 
-async function pushToGist(){
+// ── GitHub Gist sync ──────────────────────────────────────────────
+function getToken(){return localStorage.getItem(LS.token)||''}
+function getGistId(){return localStorage.getItem(LS.gist)||''}
+
+function buildPayload(){return {tasks,archive,cats,updatedAt:lsGet(LS.updatedAt,Date.now())}}
+
+async function pushToGist(payload){
   const token=getToken(),gistId=getGistId();
-  if(!token||!gistId) return;
+  if(!token||!gistId) return false;
   setSyncUI('syncing','Saving…');
   try{
     const res=await fetch(`https://api.github.com/gists/${gistId}`,{
       method:'PATCH',
       headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify({tasks,archive},null,2)}}})
+      body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(payload||buildPayload(),null,2)}}})
     });
     if(!res.ok) throw new Error('HTTP '+res.status);
+    // Store ETag for conditional fetch
+    lsSet(LS.etag, res.headers.get('ETag')||'');
     setSyncUI('synced','Saved · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){setSyncUI('error','Save failed — '+e.message);}
+    return true;
+  }catch(e){setSyncUI('error','Save failed — '+e.message);return false;}
 }
 
-async function pullFromGist(){
+async function pullFromGist(force=false){
   const token=getToken(),gistId=getGistId();
-  if(!token||!gistId){setSyncUI('','Local only — click ⚙ Settings to connect');return;}
+  if(!token||!gistId){setSyncUI('','Local only — open ⚙ Settings to connect');return false;}
   setSyncUI('syncing','Syncing…');
   try{
-    const res=await fetch(`https://api.github.com/gists/${gistId}`,{headers:{'Authorization':'Bearer '+token}});
+    const headers={'Authorization':'Bearer '+token};
+    // Use ETag for efficient conditional GET — avoids redundant updates
+    const storedEtag = force ? '' : lsGet(LS.etag,'');
+    if(storedEtag) headers['If-None-Match'] = storedEtag;
+
+    const res=await fetch(`https://api.github.com/gists/${gistId}`,{headers,cache:'no-store'});
+
+    if(res.status===304){
+      // No changes on server
+      setSyncUI('synced','Up to date · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
+      return false;
+    }
     if(!res.ok) throw new Error('HTTP '+res.status);
+
+    lsSet(LS.etag, res.headers.get('ETag')||'');
     const data=await res.json();
     const raw=data.files?.[GIST_FILE]?.content;
-    if(!raw) throw new Error('Data file missing in Gist');
+    if(!raw) throw new Error('Data file not found in Gist');
     const p=JSON.parse(raw);
-    tasks=p.tasks||[]; archive=p.archive||[];
-    lsSet(LS_TASKS,tasks); lsSet(LS_ARCHIVE,archive);
-    nextId=[...tasks,...archive].length?Math.max(...[...tasks,...archive].map(t=>t.id),0)+1:1;
-    setSyncUI('synced','Synced · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
-    render();
-  }catch(e){setSyncUI('error','Sync failed — '+e.message);}
+
+    // Merge: remote wins if remote.updatedAt is newer
+    const localTs = lsGet(LS.updatedAt, 0);
+    const remoteTs = p.updatedAt || 0;
+
+    if(remoteTs >= localTs){
+      tasks   = p.tasks   || [];
+      archive = p.archive || [];
+      if(p.cats && p.cats.length) cats = p.cats;
+      lsSet(LS.tasks,tasks);
+      lsSet(LS.archive,archive);
+      lsSet(LS.cats,cats);
+      nextId=[...tasks,...archive].length?Math.max(...[...tasks,...archive].map(t=>t.id),0)+1:1;
+      setSyncUI('synced','Synced · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
+      render();
+      return true;
+    } else {
+      // Local is newer — push ours up
+      await pushToGist();
+      return false;
+    }
+  }catch(e){setSyncUI('error','Sync failed — '+e.message);return false;}
 }
+
+async function manualSync(){await pullFromGist(true);}
 
 async function createGist(token){
   const res=await fetch('https://api.github.com/gists',{
     method:'POST',
     headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({description:'Task Command Center data',public:false,files:{[GIST_FILE]:{content:JSON.stringify({tasks:[],archive:[]},null,2)}}})
+    body:JSON.stringify({
+      description:'Task Command Center data',
+      public:false,
+      files:{[GIST_FILE]:{content:JSON.stringify({tasks:[],archive:[],cats,updatedAt:Date.now()},null,2)}}
+    })
   });
   if(!res.ok) throw new Error('HTTP '+res.status);
   return (await res.json()).id;
 }
 
-async function manualSync(){await pullFromGist();}
+// Pull on tab focus (cross-device sync trigger)
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && getToken() && getGistId()) pullFromGist(true);
+});
 
-function openSetup(){
+// ── Settings modal ────────────────────────────────────────────────
+function openSettings(){
   document.getElementById('cfg-token').value=getToken();
   document.getElementById('cfg-gist').value=getGistId();
-  document.getElementById('modal-overlay').classList.remove('hidden');
+
+  const gid=getGistId();
+  document.getElementById('gist-id-display').style.display=gid?'block':'none';
+  document.getElementById('gist-id-val').textContent=gid||'';
+  document.getElementById('disconnect-btn').style.display=gid?'inline-block':'none';
+
+  renderCatEditor();
+  document.getElementById('mo-settings').classList.remove('hidden');
 }
-function skipSetup(){
-  document.getElementById('modal-overlay').classList.add('hidden');
-  setSyncUI('','Local only — click ⚙ Settings to connect');
+function closeSettings(){document.getElementById('mo-settings').classList.add('hidden')}
+
+// Category editor inside settings
+function renderCatEditor(){
+  const el=document.getElementById('cat-edit-list');
+  el.innerHTML=cats.map((c,i)=>`
+    <div class="cat-row-edit" id="cat-row-${i}">
+      <div class="cat-color-dot" style="background:${CAT_PALETTE[i%CAT_PALETTE.length]}"></div>
+      <input type="text" value="${c}" oninput="updateCatDraft(${i},this.value)" placeholder="Category name"/>
+      <button class="cat-del-btn" onclick="removeCatRow(${i})">×</button>
+    </div>`).join('');
 }
 
-async function saveConfig(){
+let catDraft = [];
+function initCatDraft(){catDraft=[...cats]}
+
+function updateCatDraft(i,v){catDraft[i]=v}
+
+function addCatRow(){
+  // Read current inputs before adding
+  readCatDraft();
+  catDraft.push('New category');
+  renderCatEditorFromDraft();
+}
+function removeCatRow(i){
+  readCatDraft();
+  catDraft.splice(i,1);
+  renderCatEditorFromDraft();
+}
+function readCatDraft(){
+  const rows=document.getElementById('cat-edit-list').querySelectorAll('.cat-row-edit input');
+  catDraft=Array.from(rows).map(r=>r.value.trim()).filter(Boolean);
+}
+function renderCatEditorFromDraft(){
+  const el=document.getElementById('cat-edit-list');
+  el.innerHTML=catDraft.map((c,i)=>`
+    <div class="cat-row-edit" id="cat-row-${i}">
+      <div class="cat-color-dot" style="background:${CAT_PALETTE[i%CAT_PALETTE.length]}"></div>
+      <input type="text" value="${c}" oninput="catDraft[${i}]=this.value" placeholder="Category name"/>
+      <button class="cat-del-btn" onclick="removeCatRow(${i})">×</button>
+    </div>`).join('');
+}
+
+async function saveSettings(){
+  // Read categories
+  readCatDraft();
+  const newCats=catDraft.filter(c=>c.trim());
+  if(newCats.length===0){alert('Please keep at least one category.');return;}
+  cats=newCats;
+  lsSet(LS.cats,cats);
+
   const token=document.getElementById('cfg-token').value.trim();
   let gistId=document.getElementById('cfg-gist').value.trim();
-  if(!token){alert('Please enter a GitHub Personal Access Token.');return;}
-  document.getElementById('modal-overlay').classList.add('hidden');
+
+  closeSettings();
+  populateCatSelects();
+  render();
+
+  if(!token){
+    // No token — local only
+    setSyncUI('','Local only — open ⚙ Settings to connect');
+    return;
+  }
+
   setSyncUI('syncing','Connecting…');
   try{
     if(!gistId) gistId=await createGist(token);
-    localStorage.setItem(LS_TOKEN,token);
-    localStorage.setItem(LS_GIST,gistId);
-    // Show the Gist ID so user can copy it for other devices
-    setTimeout(()=>{
-      alert('Connected! Your Gist ID is:\n\n'+gistId+'\n\nSave this — you\'ll need it to connect other devices in Settings.');
-    },200);
+    localStorage.setItem(LS.token,token);
+    localStorage.setItem(LS.gist,gistId);
+    // Show Gist ID for user to copy
+    if(!getGistId()){
+      setTimeout(()=>alert('Connected!\n\nYour Gist ID:\n'+gistId+'\n\nSave this to connect other devices via Settings.'),200);
+    }
     await pushToGist();
-    await pullFromGist();
+    await pullFromGist(true);
   }catch(e){setSyncUI('error','Setup failed — '+e.message);}
 }
 
-function persist(){lsSet(LS_TASKS,tasks);lsSet(LS_ARCHIVE,archive);pushToGist();}
+function disconnectGist(){
+  if(!confirm('Disconnect Gist? Your local data stays. You can reconnect anytime.')) return;
+  localStorage.removeItem(LS.token);
+  localStorage.removeItem(LS.gist);
+  localStorage.removeItem(LS.etag);
+  localStorage.removeItem(LS.updatedAt);
+  closeSettings();
+  setSyncUI('','Local only — open ⚙ Settings to connect');
+}
 
+// ── Persist ───────────────────────────────────────────────────────
+function persist(){
+  lsSet(LS.tasks,tasks);
+  lsSet(LS.archive,archive);
+  lsSet(LS.cats,cats);
+  lsSet(LS.updatedAt, Date.now());
+  pushToGist();
+}
+
+// ── Cat selects ───────────────────────────────────────────────────
+function populateCatSelects(){
+  ['new-cat','edit-cat'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+    if(cats.includes(cur)) sel.value=cur;
+  });
+}
+
+// ── Add form ──────────────────────────────────────────────────────
 function toggleAddForm(){
   const f=document.getElementById('add-form');
   f.classList.toggle('open');
-  if(f.classList.contains('open')){document.getElementById('new-due').value=isoToday();document.getElementById('new-task-name').focus();}
+  if(f.classList.contains('open')){
+    document.getElementById('new-due').value=isoToday();
+    document.getElementById('new-name').focus();
+  }
 }
 function addTask(){
-  const name=document.getElementById('new-task-name').value.trim();
+  const name=document.getElementById('new-name').value.trim();
   if(!name) return;
-  tasks.push({id:nextId++,name,cat:document.getElementById('new-cat').value,pri:document.getElementById('new-pri').value,due:document.getElementById('new-due').value,done:false,created:isoToday()});
-  document.getElementById('new-task-name').value='';
+  tasks.push({
+    id:nextId++,
+    name,
+    cat:document.getElementById('new-cat').value,
+    pri:document.getElementById('new-pri').value,
+    due:document.getElementById('new-due').value,
+    done:false,
+    created:isoToday()
+  });
+  document.getElementById('new-name').value='';
   document.getElementById('add-form').classList.remove('open');
-  persist();render();
+  persist(); render();
 }
+
+// ── Filter ────────────────────────────────────────────────────────
 function setFilter(f,btn){
   filter=f;
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');render();
+  btn.classList.add('active');
+  render();
 }
+
+// ── Task operations ───────────────────────────────────────────────
 function toggleTask(id){
   const t=tasks.find(x=>x.id===id);
   if(t){t.done=true;t.completedOn=isoToday();archive.unshift(t);tasks=tasks.filter(x=>x.id!==id);}
-  else{const a=archive.find(x=>x.id===id);if(a){a.done=false;delete a.completedOn;tasks.unshift(a);archive=archive.filter(x=>x.id!==id);}}
-  persist();render();
+  else{
+    const a=archive.find(x=>x.id===id);
+    if(a){a.done=false;delete a.completedOn;tasks.unshift(a);archive=archive.filter(x=>x.id!==id);}
+  }
+  editingId=null;
+  persist(); render();
 }
-function deleteTask(id){tasks=tasks.filter(x=>x.id!==id);archive=archive.filter(x=>x.id!==id);persist();render();}
-function isOverdue(t){return !t.done&&t.due&&t.due<isoToday();}
+
+function deleteTask(id){
+  tasks=tasks.filter(x=>x.id!==id);
+  archive=archive.filter(x=>x.id!==id);
+  editingId=null;
+  persist(); render();
+}
+
+function startEdit(id){
+  editingId = (editingId===id) ? null : id;
+  render();
+}
+
+function saveEdit(id){
+  const t=tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.name = document.getElementById('edit-name-'+id).value.trim() || t.name;
+  t.cat  = document.getElementById('edit-cat-'+id).value;
+  t.pri  = document.getElementById('edit-pri-'+id).value;
+  t.due  = document.getElementById('edit-due-'+id).value;
+  editingId=null;
+  persist(); render();
+}
+
+function isOverdue(t){return !t.done&&t.due&&t.due<isoToday()}
+
 function getFiltered(){
   if(filter==='done') return archive;
   return tasks.filter(t=>{
@@ -433,6 +668,8 @@ function getFiltered(){
     return true;
   });
 }
+
+// ── Archive panel ─────────────────────────────────────────────────
 function toggleArchivePanel(){
   showArchive=!showArchive;
   document.getElementById('archive-panel').style.display=showArchive?'block':'none';
@@ -441,15 +678,28 @@ function toggleArchivePanel(){
 }
 function renderArchive(){
   const el=document.getElementById('archive-list');
-  if(!archive.length){el.innerHTML='<div class="empty-state">No archived tasks yet.</div>';return;}
-  el.innerHTML=archive.map(t=>`<div class="task-item done">
-    <div class="task-cb checked" onclick="toggleTask(${t.id})" title="Restore task"></div>
-    <div class="task-body"><div class="task-name">${t.name}</div>
-    <div class="task-meta"><span class="tag p-${t.pri}">${t.pri}</span><span class="tag cat">${t.cat}</span>
-    ${t.completedOn?`<span class="task-due">Completed: ${fmtDate(t.completedOn)}</span>`:''}</div></div>
-    <div><button class="del-btn" onclick="deleteTask(${t.id})">×</button></div></div>`).join('');
+  if(!archive.length){el.innerHTML='<div class="empty-state">No completed tasks yet.</div>';return;}
+  el.innerHTML=archive.map(t=>`
+    <div class="task-item done">
+      <div class="task-cb checked" onclick="toggleTask(${t.id})" title="Restore"></div>
+      <div class="task-body">
+        <div class="task-name">${esc(t.name)}</div>
+        <div class="task-meta">
+          <span class="tag p-${t.pri}">${t.pri}</span>
+          <span class="tag cat">${esc(t.cat)}</span>
+          ${t.completedOn?`<span class="task-due">Completed: ${fmtDate(t.completedOn)}</span>`:''}
+        </div>
+      </div>
+      <div class="task-actions"><button class="icon-btn del" onclick="deleteTask(${t.id})">×</button></div>
+    </div>`).join('');
 }
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ── Main render ───────────────────────────────────────────────────
 function render(){
+  populateCatSelects();
+
   const done=archive.length,active=tasks.length,total=active+done;
   const overdue=tasks.filter(isOverdue).length,pct=total?Math.round(done/total*100):0;
   document.getElementById('m-total').textContent=total;
@@ -460,25 +710,33 @@ function render(){
   const odSub=document.getElementById('m-od-sub');
   odSub.textContent=overdue>0?'needs attention':'all on track';
   odSub.className='metric-sub '+(overdue>0?'danger':'good');
+
   const todayDone=archive.filter(t=>t.completedOn===isoToday()).length;
-  const todayGoal=3,todayPct=Math.min(100,Math.round(todayDone/todayGoal*100));
-  document.getElementById('today-prog-txt').textContent=todayDone+' / '+todayGoal;
+  const todayPct=Math.min(100,Math.round(todayDone/3*100));
+  document.getElementById('today-prog-txt').textContent=todayDone+' / 3';
   document.getElementById('today-prog-fill').style.width=todayPct+'%';
   document.getElementById('week-prog-txt').textContent=pct+'%';
   document.getElementById('week-prog-fill').style.width=pct+'%';
+
+  // Category bars
   const cbd=document.getElementById('cat-breakdown');cbd.innerHTML='';
-  CATS.forEach(c=>{
-    const ct=tasks.filter(t=>t.cat===c).length+archive.filter(t=>t.cat===c).length;if(!ct) return;
+  cats.forEach(c=>{
+    const ct=tasks.filter(t=>t.cat===c).length+archive.filter(t=>t.cat===c).length;
+    if(!ct) return;
     const cd=archive.filter(t=>t.cat===c).length,cp=Math.round(cd/ct*100);
-    cbd.innerHTML+=`<div class="cat-row"><span class="cat-name">${c}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${cp}%;background:${CAT_COLORS[c]};"></div></div><span class="cat-count">${cd}/${ct}</span></div>`;
+    cbd.innerHTML+=`<div class="cat-row"><span class="cat-name" title="${esc(c)}">${esc(c)}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${cp}%;background:${catColor(c)}"></div></div><span class="cat-count">${cd}/${ct}</span></div>`;
   });
+
+  // Week streak
   const days=['M','T','W','T','F','S','S'],dow=TODAY.getDay(),offset=dow===0?6:dow-1;
   const weekStart=addDays(TODAY,-offset),sd=document.getElementById('streak-display');sd.innerHTML='';
   for(let i=0;i<7;i++){
     const d=addDays(weekStart,i),iso=isoDate(d);
     const hasDone=archive.some(t=>t.completedOn===iso),isT=iso===isoToday();
-    sd.innerHTML+=`<div class="day-dot ${isT?'today':hasDone?'done':'empty'}" title="${new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}">${days[i]}</div>`;
+    sd.innerHTML+=`<div class="day-dot ${isT?'today':hasDone?'done':'empty'}" title="${fmtDate(iso)}">${days[i]}</div>`;
   }
+
+  // Task list
   const list=document.getElementById('task-list'),filtered=getFiltered();
   if(!filtered.length){list.innerHTML='<div class="empty-state">No tasks match this filter.</div>';}
   else{
@@ -486,54 +744,86 @@ function render(){
     list.innerHTML=filtered.sort((a,b)=>isDone?0:po[a.pri]-po[b.pri]).map(t=>{
       const od=isOverdue(t);
       const dl=isDone?(t.completedOn?'Completed: '+fmtDate(t.completedOn):''):(t.due?(od?'Overdue: ':'Due: ')+fmtDate(t.due):'');
+      const isEditing=!isDone && editingId===t.id;
+      const catOpts=cats.map(c=>`<option value="${esc(c)}" ${c===t.cat?'selected':''}>${esc(c)}</option>`).join('');
       return `<div class="task-item ${isDone?'done':''}">
         <div class="task-cb ${isDone?'checked':''}" onclick="toggleTask(${t.id})" title="${isDone?'Restore':'Complete'}"></div>
-        <div class="task-body"><div class="task-name">${t.name}</div>
-        <div class="task-meta"><span class="tag p-${t.pri}">${t.pri}</span><span class="tag cat">${t.cat}</span>
-        ${dl?`<span class="task-due ${od&&!isDone?'overdue':''}">${dl}</span>`:''}</div></div>
-        <div><button class="del-btn" onclick="deleteTask(${t.id})">×</button></div></div>`;
+        <div class="task-body">
+          <div class="task-name">${esc(t.name)}</div>
+          <div class="task-meta">
+            <span class="tag p-${t.pri}">${t.pri}</span>
+            <span class="tag cat">${esc(t.cat)}</span>
+            ${dl?`<span class="task-due ${od&&!isDone?'overdue':''}">${dl}</span>`:''}
+          </div>
+          ${!isDone?`<div class="task-edit-form ${isEditing?'open':''}">
+            <input class="task-name-edit" id="edit-name-${t.id}" type="text" value="${esc(t.name)}" placeholder="Task name"/>
+            <select id="edit-cat-${t.id}">${catOpts}</select>
+            <select id="edit-pri-${t.id}">
+              <option value="high" ${t.pri==='high'?'selected':''}>High</option>
+              <option value="med"  ${t.pri==='med' ?'selected':''}>Med</option>
+              <option value="low"  ${t.pri==='low' ?'selected':''}>Low</option>
+            </select>
+            <input type="date" id="edit-due-${t.id}" value="${t.due||''}"/>
+            <button class="save-btn"  onclick="saveEdit(${t.id})">Save</button>
+            <button class="close-btn" onclick="startEdit(${t.id})">Cancel</button>
+          </div>`:''}
+        </div>
+        <div class="task-actions">
+          ${!isDone?`<button class="icon-btn" onclick="startEdit(${t.id})" title="Edit">✎</button>`:''}
+          <button class="icon-btn del" onclick="deleteTask(${t.id})" title="Delete">×</button>
+        </div>
+      </div>`;
     }).join('');
   }
+
+  // Priority chart
   const high=tasks.filter(t=>t.pri==='high').length,med=tasks.filter(t=>t.pri==='med').length,low=tasks.filter(t=>t.pri==='low').length;
   if(priChart){priChart.data.datasets[0].data=[high,med,low];priChart.update();}
   else{priChart=new Chart(document.getElementById('priChart'),{type:'doughnut',data:{labels:['High','Medium','Low'],datasets:[{data:[high,med,low],backgroundColor:['#D85A30','#EF9F27','#639922'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.parsed}}}}});}
+
   document.getElementById('archive-toggle-btn').textContent=showArchive?'Hide archive':'View archive ('+archive.length+')';
   if(showArchive) renderArchive();
   renderHeatmap();
 }
+
 function renderHeatmap(){
   const hm=document.getElementById('heatmap'),hl=document.getElementById('heatmap-labels');
   hm.innerHTML='';hl.innerHTML='';
   const weeks=12,startDate=addDays(TODAY,-(weeks*7-1));
   for(let w=0;w<weeks;w++){
-    const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:3px;';
+    const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:3px';
     for(let d=0;d<7;d++){
       const dt=addDays(startDate,w*7+d),iso=isoDate(dt);
       const cnt=archive.filter(t=>t.completedOn===iso).length;
       const lvl=cnt===0?0:cnt===1?1:cnt===2?2:cnt===3?3:4;
       const cell=document.createElement('div');cell.className=`hcell hc-${lvl}`;
-      cell.title=new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+': '+cnt+' completed';
+      cell.title=fmtDate(iso)+': '+cnt+' completed';
       col.appendChild(cell);
     }
     hm.appendChild(col);
-    const lbl=document.createElement('div');lbl.style.cssText='width:13px;font-size:8px;color:var(--text3);text-align:center;';
+    const lbl=document.createElement('div');lbl.style.cssText='width:13px;font-size:8px;color:var(--text3);text-align:center';
     lbl.textContent=w%3===0?addDays(startDate,w*7).toLocaleDateString('en-US',{month:'numeric',day:'numeric'}).slice(0,3):'';
     hl.appendChild(lbl);
   }
 }
 
-document.getElementById('new-task-name').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+// ── Init ──────────────────────────────────────────────────────────
+document.getElementById('new-name').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+catDraft=[...cats];
+render();
 
-// Init
 if(getToken()&&getGistId()){
-  document.getElementById('modal-overlay').classList.add('hidden');
-  render();
   pullFromGist();
 } else {
-  render();
-  // Show setup modal after a short delay so the dashboard is visible first
-  setTimeout(()=>document.getElementById('modal-overlay').classList.remove('hidden'), 600);
+  setSyncUI('','Local only — open ⚙ Settings to connect');
+  // Show settings on first load if not configured
+  setTimeout(()=>openSettings(),600);
 }
+
+// Auto-sync every 2 minutes
+setInterval(()=>{if(!document.hidden&&getToken()&&getGistId()) pullFromGist(true);}, 2*60*1000);
+// Sync on window focus
+window.addEventListener('focus',()=>{if(getToken()&&getGistId()) pullFromGist(true);});
 </script>
 </body>
 </html>
