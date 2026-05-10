@@ -399,55 +399,35 @@ async function pushToGist(payload){
   }catch(e){setSyncUI('error','Save failed — '+e.message);return false;}
 }
 
-async function pullFromGist(force=false){
+async function pullFromGist(){
   const token=getToken(),gistId=getGistId();
   if(!token||!gistId){setSyncUI('','Local only — open ⚙ Settings to connect');return false;}
   setSyncUI('syncing','Syncing…');
   try{
-    const headers={'Authorization':'Bearer '+token};
-    // Use ETag for efficient conditional GET — avoids redundant updates
-    const storedEtag = force ? '' : lsGet(LS.etag,'');
-    if(storedEtag) headers['If-None-Match'] = storedEtag;
-
-    const res=await fetch(`https://api.github.com/gists/${gistId}`,{headers,cache:'no-store'});
-
-    if(res.status===304){
-      // No changes on server
-      setSyncUI('synced','Up to date · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
-      return false;
-    }
+    const res=await fetch(`https://api.github.com/gists/${gistId}`,{
+      headers:{'Authorization':'Bearer '+token},
+      cache:'no-store'
+    });
     if(!res.ok) throw new Error('HTTP '+res.status);
-
-    lsSet(LS.etag, res.headers.get('ETag')||'');
     const data=await res.json();
     const raw=data.files?.[GIST_FILE]?.content;
     if(!raw) throw new Error('Data file not found in Gist');
     const p=JSON.parse(raw);
-
-    // Merge: remote wins if remote.updatedAt is newer
-    const localTs = lsGet(LS.updatedAt, 0);
-    const remoteTs = p.updatedAt || 0;
-
-    if(remoteTs >= localTs){
-      tasks   = p.tasks   || [];
-      archive = p.archive || [];
-      if(p.cats && p.cats.length) cats = p.cats;
-      lsSet(LS.tasks,tasks);
-      lsSet(LS.archive,archive);
-      lsSet(LS.cats,cats);
-      nextId=[...tasks,...archive].length?Math.max(...[...tasks,...archive].map(t=>t.id),0)+1:1;
-      setSyncUI('synced','Synced · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
-      render();
-      return true;
-    } else {
-      // Local is newer — push ours up
-      await pushToGist();
-      return false;
-    }
+    // Always apply remote — Gist is the source of truth
+    tasks   = p.tasks   || [];
+    archive = p.archive || [];
+    if(p.cats && p.cats.length) cats = p.cats;
+    lsSet(LS.tasks,tasks);
+    lsSet(LS.archive,archive);
+    lsSet(LS.cats,cats);
+    nextId=[...tasks,...archive].length?Math.max(...[...tasks,...archive].map(t=>t.id),0)+1:1;
+    setSyncUI('synced','Synced · '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
+    render();
+    return true;
   }catch(e){setSyncUI('error','Sync failed — '+e.message);return false;}
 }
 
-async function manualSync(){await pullFromGist(true);}
+async function manualSync(){await pullFromGist();}
 
 async function createGist(token){
   const res=await fetch('https://api.github.com/gists',{
@@ -465,7 +445,7 @@ async function createGist(token){
 
 // Pull on tab focus (cross-device sync trigger)
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden && getToken() && getGistId()) pullFromGist(true);
+  if(!document.hidden && getToken() && getGistId()) pullFromGist();
 });
 
 // ── Settings modal ────────────────────────────────────────────────
@@ -555,7 +535,7 @@ async function saveSettings(){
       setTimeout(()=>alert('Connected!\n\nYour Gist ID:\n'+gistId+'\n\nSave this to connect other devices via Settings.'),200);
     }
     await pushToGist();
-    await pullFromGist(true);
+    await pullFromGist();
   }catch(e){setSyncUI('error','Setup failed — '+e.message);}
 }
 
@@ -821,9 +801,9 @@ if(getToken()&&getGistId()){
 }
 
 // Auto-sync every 2 minutes
-setInterval(()=>{if(!document.hidden&&getToken()&&getGistId()) pullFromGist(true);}, 2*60*1000);
+setInterval(()=>{if(!document.hidden&&getToken()&&getGistId()) pullFromGist();}, 2*60*1000);
 // Sync on window focus
-window.addEventListener('focus',()=>{if(getToken()&&getGistId()) pullFromGist(true);});
+window.addEventListener('focus',()=>{if(getToken()&&getGistId()) pullFromGist();});
 </script>
 </body>
 </html>
