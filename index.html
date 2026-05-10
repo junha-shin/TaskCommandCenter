@@ -107,6 +107,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .filter-btn{font-size:10px;padding:4px 10px;border-radius:20px;border:.5px solid var(--border);background:none;cursor:pointer;color:var(--text2);font-family:var(--font);letter-spacing:.05em;transition:all .1s}
 .filter-btn:hover{background:var(--surface2)}
 .filter-btn.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.sort-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sort-label{font-size:10px;color:var(--text3);letter-spacing:.05em}
+.sort-btn{font-size:10px;padding:3px 9px;border-radius:20px;border:.5px solid var(--border);background:none;cursor:pointer;color:var(--text3);font-family:var(--font);transition:all .1s}
+.sort-btn:hover{background:var(--surface2)}
+.sort-btn.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
 
 /* ── Task list ── */
 .task-list{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow-y:auto}
@@ -281,6 +286,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <button class="filter-btn" onclick="setFilter('high',this)">High priority</button>
         <button class="filter-btn" onclick="setFilter('overdue',this)">Overdue</button>
       </div>
+      <div class="sort-row">
+        <span class="sort-label">Sort:</span>
+        <button class="sort-btn active" id="sort-due" onclick="setSort('due',this)">Due date</button>
+        <button class="sort-btn" id="sort-priority" onclick="setSort('priority',this)">Priority</button>
+        <button class="sort-btn" id="sort-created" onclick="setSort('created',this)">Created</button>
+      </div>
       <div class="task-list" id="task-list"></div>
       <div id="archive-panel" style="display:none;margin-top:14px">
         <div class="panel-header" style="margin-bottom:10px">
@@ -367,6 +378,7 @@ let filter  = 'all';
 let showArchive = false;
 let priChart = null;
 let editingId = null;
+let sortBy = 'due'; // 'due' | 'priority' | 'created'
 
 // ── Color map (dynamic) ───────────────────────────────────────────
 function catColor(c){
@@ -612,6 +624,13 @@ function addTask(){
 }
 
 // ── Filter ────────────────────────────────────────────────────────
+function setSort(s, btn){
+  sortBy = s;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
 function setFilter(f,btn){
   filter=f;
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
@@ -737,7 +756,27 @@ function render(){
   if(!filtered.length){list.innerHTML='<div class="empty-state">No tasks match this filter.</div>';}
   else{
     const po={high:0,med:1,low:2},isDone=filter==='done';
-    list.innerHTML=filtered.sort((a,b)=>isDone?0:po[a.pri]-po[b.pri]).map(t=>{
+    list.innerHTML=filtered.sort((a,b)=>{
+      if(isDone) return 0;
+      if(sortBy==='due'){
+        // No due date goes to bottom
+        if(!a.due && !b.due) return 0;
+        if(!a.due) return 1;
+        if(!b.due) return -1;
+        return a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
+      }
+      if(sortBy==='priority'){
+        const po={high:0,med:1,low:2};
+        return po[a.pri]-po[b.pri];
+      }
+      if(sortBy==='created'){
+        if(!a.created && !b.created) return 0;
+        if(!a.created) return 1;
+        if(!b.created) return -1;
+        return a.created < b.created ? -1 : 1;
+      }
+      return 0;
+    }).map(t=>{
       const od=isOverdue(t);
       const dl=isDone?(t.completedOn?'Completed: '+fmtDate(t.completedOn):''):(t.due?(od?'Overdue: ':'Due: ')+fmtDate(t.due):'');
       const isEditing=!isDone && editingId===t.id;
