@@ -172,6 +172,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .legend-row{display:flex;align-items:center;gap:4px;margin-top:10px}
 .legend-label{font-size:10px;color:var(--text3)}
 .empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:12px}
+.debug-panel{background:var(--surface2);border:.5px solid var(--border2);border-radius:var(--r);padding:12px 14px;margin-top:12px;font-size:11px;color:var(--text2);display:none}
+.debug-panel.open{display:block}
+.debug-log{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto;margin-top:8px}
+.debug-line{font-size:10px;color:var(--text3);font-family:var(--font)}
+.debug-line.ok{color:var(--green)}
+.debug-line.err{color:var(--red)}
+.debug-line.info{color:var(--blue)}
 
 @media(max-width:800px){
   body{padding:1rem}
@@ -232,6 +239,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <span id="sync-label">Loading…</span>
         <button class="sync-btn" id="sync-now-btn" onclick="manualSync()" style="display:none">↻ Sync now</button>
         <button class="sync-btn" onclick="openSettings()">⚙ Settings</button>
+        <button class="sync-btn" onclick="toggleDebug()">🔍 Debug</button>
       </div>
     </div>
     <div class="clock" id="clock-display"></div>
@@ -317,6 +325,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#639922;margin-right:5px"></span>Low</span>
       </div>
     </div>
+  </div>
+  <div class="debug-panel" id="debug-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)">Sync diagnostics</span>
+      <button class="sync-btn" onclick="runDiagnostics()">▶ Run</button>
+    </div>
+    <div class="debug-log" id="debug-log"></div>
   </div>
 </div>
 
@@ -785,6 +800,57 @@ function renderHeatmap(){
     lbl.textContent=w%3===0?addDays(startDate,w*7).toLocaleDateString('en-US',{month:'numeric',day:'numeric'}).slice(0,3):'';
     hl.appendChild(lbl);
   }
+}
+
+// ── Debug ────────────────────────────────────────────────────────
+function toggleDebug(){
+  const p=document.getElementById('debug-panel');
+  p.classList.toggle('open');
+  if(p.classList.contains('open')) runDiagnostics();
+}
+
+function dbLog(msg, type=''){
+  const log=document.getElementById('debug-log');
+  const ts=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const line=document.createElement('div');
+  line.className='debug-line '+(type||'');
+  line.textContent='['+ts+'] '+msg;
+  log.prepend(line);
+}
+
+async function runDiagnostics(){
+  document.getElementById('debug-log').innerHTML='';
+  const token=getToken(), gistId=getGistId();
+  dbLog('Token: '+(token ? token.slice(0,8)+'…'+token.slice(-4) : '❌ NOT SET'), token?'ok':'err');
+  dbLog('Gist ID: '+(gistId || '❌ NOT SET'), gistId?'ok':'err');
+  dbLog('Local tasks: '+tasks.length+', archive: '+archive.length, 'info');
+
+  if(!token||!gistId){dbLog('Cannot proceed — token or gist ID missing','err');return;}
+
+  dbLog('Fetching Gist…','info');
+  try{
+    const res=await fetch('https://api.github.com/gists/'+gistId,{
+      headers:{'Authorization':'Bearer '+token},
+      cache:'no-store'
+    });
+    dbLog('HTTP status: '+res.status, res.ok?'ok':'err');
+    if(!res.ok){dbLog('Error: '+res.statusText,'err');return;}
+    const data=await res.json();
+    const files=Object.keys(data.files||{});
+    dbLog('Files in Gist: '+JSON.stringify(files),'info');
+    const raw=data.files?.[GIST_FILE]?.content;
+    if(!raw){dbLog('❌ File "'+GIST_FILE+'" not found in Gist!','err');dbLog('Expected file name: '+GIST_FILE,'err');return;}
+    const p=JSON.parse(raw);
+    dbLog('Remote tasks: '+((p.tasks||[]).length)+', archive: '+((p.archive||[]).length),'ok');
+    dbLog('Remote updatedAt: '+(p.updatedAt ? new Date(p.updatedAt).toLocaleString() : 'none'),'info');
+    if((p.tasks||[]).length===0 && (p.archive||[]).length===0){
+      dbLog('⚠ Gist data is empty — push from source device first','err');
+    } else {
+      dbLog('✓ Gist has data — pulling now…','ok');
+      await pullFromGist();
+      dbLog('Pull complete. Local tasks now: '+tasks.length+', archive: '+archive.length,'ok');
+    }
+  }catch(e){dbLog('Exception: '+e.message,'err');}
 }
 
 // ── Init ──────────────────────────────────────────────────────────
