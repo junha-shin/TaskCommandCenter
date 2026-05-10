@@ -171,7 +171,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .day-dot.empty{background:var(--surface2);color:var(--text3)}
 
 /* ── Bottom ── */
-.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bottom-grid{display:grid;grid-template-columns:1fr 270px;gap:12px}
 .hcell{width:13px;height:13px;border-radius:2px}
 .hc-0{background:var(--surface2)}.hc-1{background:#C0DD97}.hc-2{background:#97C459}.hc-3{background:#639922}.hc-4{background:#3B6D11}
 .legend-row{display:flex;align-items:center;gap:4px;margin-top:10px}
@@ -727,8 +727,9 @@ function render(){
   odSub.className='metric-sub '+(overdue>0?'danger':'good');
 
   const todayDone=archive.filter(t=>t.completedOn===isoToday()).length;
-  const todayPct=Math.min(100,Math.round(todayDone/3*100));
-  document.getElementById('today-prog-txt').textContent=todayDone+' / 3';
+  const todayGoal=Math.max(total, 1);
+  const todayPct=Math.min(100,Math.round(todayDone/todayGoal*100));
+  document.getElementById('today-prog-txt').textContent=todayDone+' / '+todayGoal;
   document.getElementById('today-prog-fill').style.width=todayPct+'%';
   document.getElementById('week-prog-txt').textContent=pct+'%';
   document.getElementById('week-prog-fill').style.width=pct+'%';
