@@ -87,7 +87,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 
 /* ── Layout ── */
 .main-grid{display:grid;grid-template-columns:1fr 270px;gap:12px;margin-bottom:12px}
-.panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.main-grid>*,.bottom-grid>*{min-width:0}
+.panel{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);padding:16px 18px;overflow:hidden;min-width:0}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .panel-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);font-weight:500}
 .add-btn{font-size:11px;background:none;border:.5px solid var(--border2);border-radius:var(--r);padding:5px 12px;cursor:pointer;color:var(--text2);font-family:var(--font);transition:background .1s}
@@ -324,8 +325,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="bottom-grid">
     <div class="panel">
       <div class="panel-header"><span class="panel-title">Activity heatmap — last 12 weeks</span></div>
-      <div style="display:flex;gap:3px" id="heatmap"></div>
-      <div style="display:flex;gap:3px;margin-top:4px" id="heatmap-labels"></div>
+      <div style="display:flex;gap:3px;overflow:hidden;width:100%" id="heatmap"></div>
+      <div style="display:flex;gap:3px;margin-top:4px;overflow:hidden;width:100%" id="heatmap-labels"></div>
       <div class="legend-row">
         <span class="legend-label">less</span>
         <div class="hcell hc-0"></div><div class="hcell hc-1"></div><div class="hcell hc-2"></div><div class="hcell hc-3"></div><div class="hcell hc-4"></div>
@@ -817,7 +818,17 @@ function render(){
   // Priority chart
   const high=tasks.filter(t=>t.pri==='high').length,med=tasks.filter(t=>t.pri==='med').length,low=tasks.filter(t=>t.pri==='low').length;
   if(priChart){priChart.data.datasets[0].data=[high,med,low];priChart.update();}
-  else{priChart=new Chart(document.getElementById('priChart'),{type:'doughnut',data:{labels:['High','Medium','Low'],datasets:[{data:[high,med,low],backgroundColor:['#D85A30','#EF9F27','#639922'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.parsed}}}}});}
+  else{
+    priChart=new Chart(document.getElementById('priChart'),{
+      type:'doughnut',
+      data:{labels:['High','Medium','Low'],datasets:[{data:[high,med,low],backgroundColor:['#D85A30','#EF9F27','#639922'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.parsed}}}}
+    });
+    // Resize chart live as panel width changes
+    if(window.ResizeObserver){
+      new ResizeObserver(()=>priChart&&priChart.resize()).observe(document.getElementById('priChart').parentElement);
+    }
+  }
 
   document.getElementById('archive-toggle-btn').textContent=showArchive?'Hide archive':'View archive ('+archive.length+')';
   if(showArchive) renderArchive();
