@@ -172,8 +172,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .legend-row{display:flex;align-items:center;gap:4px;margin-top:10px}
 .legend-label{font-size:10px;color:var(--text3)}
 .empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:12px}
-.debug-panel{background:var(--surface2);border:.5px solid var(--border2);border-radius:var(--r);padding:12px 14px;margin-top:12px;font-size:11px;color:var(--text2);display:none}
-.debug-panel.open{display:block}
 .debug-log{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto;margin-top:8px}
 .debug-line{font-size:10px;color:var(--text3);font-family:var(--font)}
 .debug-line.ok{color:var(--green)}
@@ -222,6 +220,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   </div>
 
   <hr/>
+  <details style="margin-bottom:12px">
+    <summary style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);cursor:pointer;user-select:none">🔍 Sync diagnostics</summary>
+    <div style="margin-top:10px">
+      <button class="btn-s" onclick="runDiagnostics()" style="font-size:11px;padding:5px 12px;margin-bottom:8px">▶ Run diagnostics</button>
+      <div class="debug-log" id="debug-log" style="max-height:180px;overflow-y:auto;border:.5px solid var(--border);border-radius:var(--r);padding:8px"></div>
+    </div>
+  </details>
+  <hr/>
   <div class="mo-note">
     <strong>Token setup:</strong> GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate → check <code>gist</code> only.<br><br>
     <strong>Other devices:</strong> Use the same token + the Gist ID shown above. Data syncs automatically on load and on every change.
@@ -239,7 +245,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <span id="sync-label">Loading…</span>
         <button class="sync-btn" id="sync-now-btn" onclick="manualSync()" style="display:none">↻ Sync now</button>
         <button class="sync-btn" onclick="openSettings()">⚙ Settings</button>
-        <button class="sync-btn" onclick="toggleDebug()">🔍 Debug</button>
       </div>
     </div>
     <div class="clock" id="clock-display"></div>
@@ -326,13 +331,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </div>
     </div>
   </div>
-  <div class="debug-panel" id="debug-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)">Sync diagnostics</span>
-      <button class="sync-btn" onclick="runDiagnostics()">▶ Run</button>
-    </div>
-    <div class="debug-log" id="debug-log"></div>
-  </div>
+
 </div>
 
 <script>
@@ -549,8 +548,10 @@ async function saveSettings(){
     if(!getGistId()){
       setTimeout(()=>alert('Connected!\n\nYour Gist ID:\n'+gistId+'\n\nSave this to connect other devices via Settings.'),200);
     }
-    await pushToGist();
-    await pullFromGist();
+    // Pull first — Gist is source of truth when connecting
+    const pulled = await pullFromGist();
+    // Only push if we created a brand-new Gist (nothing there yet)
+    if(!pulled && !gistId) await pushToGist();
   }catch(e){setSyncUI('error','Setup failed — '+e.message);}
 }
 
@@ -803,12 +804,6 @@ function renderHeatmap(){
 }
 
 // ── Debug ────────────────────────────────────────────────────────
-function toggleDebug(){
-  const p=document.getElementById('debug-panel');
-  p.classList.toggle('open');
-  if(p.classList.contains('open')) runDiagnostics();
-}
-
 function dbLog(msg, type=''){
   const log=document.getElementById('debug-log');
   const ts=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
