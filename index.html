@@ -284,7 +284,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </div>
       <div class="filter-row">
         <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
-        <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+        <button class="filter-btn" onclick="setFilter('active',this)">Due today &amp; overdue</button>
         <button class="filter-btn" onclick="setFilter('done',this)">Done</button>
         <button class="filter-btn" onclick="setFilter('high',this)">High priority</button>
         <button class="filter-btn" onclick="setFilter('overdue',this)">Overdue</button>
@@ -681,9 +681,10 @@ function isOverdue(t){return !t.done&&t.due&&t.due<isoToday()}
 function getFiltered(){
   if(filter==='done') return archive;
   return tasks.filter(t=>{
+    if(filter==='active') return isOverdue(t) || t.due===isoToday();
     if(filter==='high') return t.pri==='high';
     if(filter==='overdue') return isOverdue(t);
-    return true;
+    return true; // 'all'
   });
 }
 
