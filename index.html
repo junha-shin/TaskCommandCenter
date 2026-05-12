@@ -730,11 +730,9 @@ function render(){
   odSub.className='metric-sub '+(overdue>0?'danger':'good');
 
   const todayDone=archive.filter(t=>t.completedOn===isoToday()).length;
-  const todayDue=tasks.filter(t=>t.due===isoToday()).length;
-  // Today's goal = tasks due today (open) + tasks completed today
-  const todayGoal=Math.max(todayDue+todayDone, 1);
-  const todayPct=Math.min(100,Math.round(todayDone/todayGoal*100));
-  document.getElementById('today-prog-txt').textContent=todayDone+' / '+todayGoal;
+  // Show how many completed today — fills to 100% once any are done
+  const todayPct=todayDone>0?100:0;
+  document.getElementById('today-prog-txt').textContent=todayDone+' completed today';
   document.getElementById('today-prog-fill').style.width=todayPct+'%';
   document.getElementById('week-prog-txt').textContent=pct+'%';
   document.getElementById('week-prog-fill').style.width=pct+'%';
