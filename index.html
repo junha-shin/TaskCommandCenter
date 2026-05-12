@@ -729,11 +729,12 @@ function render(){
   odSub.textContent=overdue>0?'needs attention':'all on track';
   odSub.className='metric-sub '+(overdue>0?'danger':'good');
 
-  const todayDone=archive.filter(t=>t.completedOn===isoToday()).length;
-  const todayDue=tasks.filter(t=>t.due===isoToday()).length;
-  const todayTotal=todayDue+todayDone; // all tasks assigned today
-  const todayPct=todayTotal>0?Math.round(todayDone/todayTotal*100):0;
-  document.getElementById('today-prog-txt').textContent=todayTotal>0?todayDone+' / '+todayTotal:'No tasks due today';
+  // Use original due date throughout — not completedOn — to avoid overdue tasks polluting today
+  const todayOpenDue=tasks.filter(t=>t.due===isoToday()).length;
+  const todayCompletedDue=archive.filter(t=>t.due===isoToday()).length;
+  const todayTotal=todayOpenDue+todayCompletedDue;
+  const todayPct=todayTotal>0?Math.round(todayCompletedDue/todayTotal*100):0;
+  document.getElementById('today-prog-txt').textContent=todayTotal>0?todayCompletedDue+' / '+todayTotal:'No tasks due today';
   document.getElementById('today-prog-fill').style.width=todayPct+'%';
   document.getElementById('week-prog-txt').textContent=pct+'%';
   document.getElementById('week-prog-fill').style.width=pct+'%';
