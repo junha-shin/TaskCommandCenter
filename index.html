@@ -271,6 +271,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <span class="panel-title">Tasks</span>
         <div style="display:flex;gap:6px">
           <button class="add-btn" id="archive-toggle-btn" onclick="toggleArchivePanel()">View archive (0)</button>
+          <button class="add-btn" onclick="exportCSV()" title="Download all tasks as CSV (opens in Excel/Sheets)">↓ CSV</button>
+          <button class="add-btn" onclick="exportJSON()" title="Download all tasks as JSON (for R or backup)">↓ JSON</button>
           <button class="add-btn" onclick="toggleAddForm()">+ Add task</button>
         </div>
       </div>
@@ -902,6 +904,47 @@ async function runDiagnostics(){
       dbLog('Pull complete. Local tasks now: '+tasks.length+', archive: '+archive.length,'ok');
     }
   }catch(e){dbLog('Exception: '+e.message,'err');}
+}
+
+// ── Export ───────────────────────────────────────────────────────
+function downloadFile(content, filename, mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportJSON(){
+  const payload={
+    exportedAt: new Date().toISOString(),
+    tasks,
+    archive
+  };
+  const date=new Date().toISOString().slice(0,10);
+  downloadFile(JSON.stringify(payload,null,2), 'tasks_'+date+'.json', 'application/json');
+}
+
+function exportCSV(){
+  const date=new Date().toISOString().slice(0,10);
+  const headers=['id','name','category','priority','due','status','completedOn','created'];
+  const escape=v=>v==null?'':'"'+String(v).replace(/"/g,'""')+'"';
+  const toRow=t=>[
+    t.id,
+    escape(t.name),
+    escape(t.cat),
+    escape(t.pri),
+    t.due||'',
+    t.done?'completed':'active',
+    t.completedOn||'',
+    t.created||''
+  ].join(',');
+  const rows=[
+    headers.join(','),
+    ...tasks.map(toRow),
+    ...archive.map(toRow)
+  ].join('\n');
+  downloadFile(rows, 'tasks_'+date+'.csv', 'text/csv');
 }
 
 // ── Init ──────────────────────────────────────────────────────────
