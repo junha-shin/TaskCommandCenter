@@ -271,8 +271,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <span class="panel-title">Tasks</span>
         <div style="display:flex;gap:6px">
           <button class="add-btn" id="archive-toggle-btn" onclick="toggleArchivePanel()">View archive (0)</button>
-          <button class="add-btn" onclick="exportCSV()" title="Download all tasks as CSV (opens in Excel/Sheets)">↓ CSV</button>
-          <button class="add-btn" onclick="exportJSON()" title="Download all tasks as JSON (for R or backup)">↓ JSON</button>
           <button class="add-btn" onclick="toggleAddForm()">+ Add task</button>
         </div>
       </div>
@@ -301,7 +299,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       <div id="archive-panel" style="display:none;margin-top:14px">
         <div class="panel-header" style="margin-bottom:10px">
           <span class="panel-title">Archive — completed tasks</span>
-          <span style="font-size:10px;color:var(--text3)">click ✓ to restore</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:10px;color:var(--text3)">click ✓ to restore</span>
+            <button class="add-btn" onclick="exportCSV()" title="Download all tasks as CSV">↓ CSV</button>
+            <button class="add-btn" onclick="exportJSON()" title="Download all tasks as JSON">↓ JSON</button>
+          </div>
         </div>
         <div class="task-list" id="archive-list"></div>
       </div>
